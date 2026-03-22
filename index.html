@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SongBridge - Accurate Music Transfer</title>
+    <meta
+      name="description"
+      content="Transfer tracks and playlists between Spotify, YouTube, and text with a stricter matching engine built for fewer bad matches."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+
+    <div id="bootErrorBanner" style="display:none;position:sticky;top:0;z-index:9999;background:#4a1d1f;color:#fff;padding:12px 16px;font:14px/1.4 Inter,system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.2)"></div>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand-row">
+          <div>
+            <div class="eyebrow">GitHub Pages friendly</div>
+            <h1>SongBridge</h1>
+            <p class="hero-copy">
+              A static web app for moving songs and playlists between
+              <strong>Spotify</strong>, <strong>YouTube</strong>, and
+              <strong>text files</strong> with a stricter confidence model.
+            </p>
+          </div>
+          <div class="hero-card">
+            <div class="hero-badge">Accuracy-first matching</div>
+            <ul>
+              <li>Edition-aware scoring</li>
+              <li>Artist and duration validation</li>
+              <li>Ambiguity detection before export</li>
+              <li>Real Spotify and YouTube sign-in flows</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="button primary" href="#studio">Open transfer studio</a>
+          <a class="button ghost" href="#auth">Connect accounts</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-grid">
+          <article class="summary-card">
+            <span class="card-kicker">Supported flows</span>
+            <h2>Text, Spotify, YouTube</h2>
+            <p>
+              Supports text to platform, platform to text, and platform to
+              platform. Same-platform account migration is also supported by the
+              adapter layout.
+            </p>
+          </article>
+          <article class="summary-card">
+            <span class="card-kicker">What is different</span>
+            <h2>Fewer false positives</h2>
+            <p>
+              The matcher scores title, artist, descriptors, duration, and
+              candidate separation so karaoke, live, remix, remaster, and cover
+              mistakes drop lower.
+            </p>
+          </article>
+          <article class="summary-card">
+            <span class="card-kicker">Hosting</span>
+            <h2>Deploy on GitHub</h2>
+            <p>
+              This repo is plain HTML, CSS, and JavaScript. You can publish it
+              directly with GitHub Pages or place it in a docs folder.
+            </p>
+          </article>
+        </section>
+
+        <section id="auth" class="panel auth-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Account connections</div>
+              <h2>Sign in before reading live playlists or using live search</h2>
+            </div>
+            <div class="pill-group">
+              <span class="pill">Spotify PKCE</span>
+              <span class="pill">Google popup OAuth</span>
+            </div>
+          </div>
+
+          <div class="auth-grid">
+            <article class="panel soft provider-card">
+              <div class="provider-head">
+                <div>
+                  <h3>Spotify</h3>
+                  <p class="helper">Browser-safe Authorization Code with PKCE.</p>
+                </div>
+                <span id="spotifyConfigBadge" class="status-badge review">Needs config</span>
+              </div>
+              <p id="spotifyAuthSummary" class="provider-summary">
+                Add your Spotify client ID in <span class="code">config.js</span>.
+              </p>
+              <div class="action-row compact">
+                <button id="spotifyLoginBtn" class="button primary">Connect Spotify</button>
+                <button id="spotifyLogoutBtn" class="button ghost">Disconnect</button>
+              </div>
+            </article>
+
+            <article class="panel soft provider-card">
+              <div class="provider-head">
+                <div>
+                  <h3>YouTube</h3>
+                  <p class="helper">Google Identity Services popup token flow.</p>
+                </div>
+                <span id="youtubeConfigBadge" class="status-badge review">Needs config</span>
+              </div>
+              <p id="youtubeAuthSummary" class="provider-summary">
+                Add your Google OAuth client ID in <span class="code">config.js</span>.
+              </p>
+              <div class="action-row compact">
+                <button id="youtubeLoginBtn" class="button primary">Connect YouTube</button>
+                <button id="youtubeLogoutBtn" class="button ghost">Disconnect</button>
+              </div>
+            </article>
+          </div>
+          <p id="authGlobalStatus" class="helper auth-global-status">
+            Live reads and live destination search are enabled when a provider is configured and connected.
+          </p>
+        </section>
+
+        <section id="studio" class="panel studio-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Transfer studio</div>
+              <h2>Build a transfer plan before writing anything</h2>
+            </div>
+            <div class="pill-group">
+              <span class="pill">Static site</span>
+              <span class="pill">Demo catalog included</span>
+              <span class="pill">Live auth ready</span>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="panel soft">
+              <h3>1. Source and destination</h3>
+              <div class="field-grid two-up">
+                <label>
+                  <span>Source</span>
+                  <select id="sourcePlatform">
+                    <option value="text">Text</option>
+                    <option value="spotify">Spotify</option>
+                    <option value="youtube">YouTube</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Destination</span>
+                  <select id="destinationPlatform">
+                    <option value="spotify">Spotify</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="text">Text</option>
+                  </select>
+                </label>
+              </div>
+
+              <label id="sourceInputWrap">
+                <span>Playlist URL, ID, or text lines</span>
+                <textarea
+                  id="sourceInput"
+                  rows="10"
+                  placeholder="For text mode, paste one song per line, for example:\nDaft Punk - One More Time\nTaylor Swift - Style\nFred again.. - Delilah (pull me out of this)"
+                ></textarea>
+              </label>
+
+              <div class="action-row compact">
+                <button id="loadSampleBtn" class="button ghost">Load sample</button>
+                <button id="parseSourceBtn" class="button primary">Analyze source</button>
+              </div>
+              <p class="helper" id="sourceStatus">
+                Paste text lines or provide a playlist URL. Spotify and YouTube playlist reads work after provider login.
+              </p>
+            </div>
+
+            <div class="panel soft">
+              <h3>2. Matching policy</h3>
+              <div class="field-grid">
+                <label>
+                  <span>Minimum confidence</span>
+                  <input id="minConfidence" type="range" min="55" max="99" value="82" />
+                  <strong id="minConfidenceValue">82%</strong>
+                </label>
+                <label>
+                  <span>Minimum lead over runner-up</span>
+                  <input id="minMargin" type="range" min="0" max="25" value="7" />
+                  <strong id="minMarginValue">7 pts</strong>
+                </label>
+              </div>
+
+              <div class="toggle-grid">
+                <label class="toggle">
+                  <input id="strictEditions" type="checkbox" checked />
+                  <span>Require edition compatibility</span>
+                </label>
+                <label class="toggle">
+                  <input id="rejectUnofficial" type="checkbox" checked />
+                  <span>Reject karaoke, tribute, nightcore, slowed/sped-up</span>
+                </label>
+                <label class="toggle">
+                  <input id="preferExplicit" type="checkbox" />
+                  <span>Prefer explicit when source suggests it</span>
+                </label>
+                <label class="toggle">
+                  <input id="useDuration" type="checkbox" checked />
+                  <span>Use duration proximity when available</span>
+                </label>
+              </div>
+
+              <div class="panel-note">
+                The app marks close calls as <strong>Needs review</strong> instead of blindly accepting the top lexical match.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="results-layout">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">Parsed source</div>
+                <h2>Tracks</h2>
+              </div>
+              <div class="stats-row">
+                <span class="stat-chip"><strong id="trackCount">0</strong> tracks</span>
+                <span class="stat-chip"><strong id="readyCount">0</strong> ready</span>
+                <span class="stat-chip"><strong id="reviewCount">0</strong> review</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Requested</th>
+                    <th>Parsed artist</th>
+                    <th>Parsed title</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="sourceTableBody">
+                  <tr>
+                    <td colspan="5" class="empty-cell">Nothing parsed yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">Matching output</div>
+                <h2>Transfer plan</h2>
+              </div>
+              <div class="action-row compact">
+                <button id="runMatchBtn" class="button primary">Run matching</button>
+                <button id="exportPlanBtn" class="button ghost">Export JSON</button>
+              </div>
+            </div>
+
+            <div id="resultsMeta" class="results-meta">
+              Matching will use the selected destination adapter. If the adapter is not connected, the included demo catalog is used.
+            </div>
+
+            <div class="table-wrap large">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Requested</th>
+                    <th>Matched candidate</th>
+                    <th>Confidence</th>
+                    <th>Lead</th>
+                    <th>Reasoning</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                  <tr>
+                    <td colspan="6" class="empty-cell">No matches yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="architecture" class="panel architecture-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Accuracy model</div>
+              <h2>How this version improves on simple token overlap</h2>
+            </div>
+          </div>
+
+          <div class="architecture-grid">
+            <article class="arch-card">
+              <h3>1. Better normalization</h3>
+              <p>
+                Removes diacritics, standardizes punctuation, strips bracket
+                noise, and separately tracks editions such as remix, live,
+                acoustic, remaster, instrumental, radio edit, and explicit.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>2. Multi-signal scoring</h3>
+              <p>
+                Candidate rank uses title overlap, fuzzy similarity, artist
+                alignment, duration proximity, and edition compatibility instead
+                of just token overlap.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>3. Hard negatives</h3>
+              <p>
+                Karaoke, tribute, nightcore, slowed, and sped-up candidates get
+                heavily penalized unless the source line clearly asks for them.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>4. Ambiguity guardrail</h3>
+              <p>
+                If the best result is only marginally better than the next one,
+                the row stays in review instead of being written automatically.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel setup-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Implementation notes</div>
+              <h2>Adapters wired in this repo</h2>
+            </div>
+          </div>
+          <div class="architecture-grid">
+            <article class="arch-card">
+              <h3>Spotify</h3>
+              <p>
+                Browser-safe PKCE login is implemented here, plus playlist reads
+                and live track search against the Spotify Web API.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>YouTube</h3>
+              <p>
+                Google popup OAuth is implemented here, plus playlist reads and
+                live track search through the YouTube Data API.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>Text</h3>
+              <p>
+                Text is the safest universal fallback. Every plan can be
+                exported back to text or JSON even when writing is disabled.
+              </p>
+            </article>
+            <article class="arch-card">
+              <h3>Writes still next</h3>
+              <p>
+                This patch adds real sign-in, live reads, and live search. Final
+                playlist creation across both platforms is still the next
+                wiring step.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var banner = document.getElementById("bootErrorBanner");
+        function show(message) {
+          if (!banner) return;
+          banner.style.display = "block";
+          banner.textContent = "SongBridge error: " + message;
+        }
+        window.addEventListener("error", function (event) {
+          show(event.message || "Unknown script error");
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event.reason && (event.reason.message || String(event.reason));
+          show(reason || "Unhandled promise rejection");
+        });
+      })();
+    </script>
+    <script src="./bundle.js"></script>
+  </body>
+</html>
